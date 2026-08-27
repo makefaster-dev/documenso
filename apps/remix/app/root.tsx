@@ -28,10 +28,18 @@ import stylesheet from './app.css?url';
 import { GenericErrorLayout } from './components/general/generic-error-layout';
 import { langCookie } from './storage/lang-cookie.server';
 import { themeSessionResolver } from './storage/theme-session.server';
+import criticalPublicCss from './styles/critical-public.css?raw';
 import { appMetaTags } from './utils/meta';
 import { nonce } from './utils/nonce';
 
-export const links: Route.LinksFunction = () => [{ rel: 'stylesheet', href: stylesheet }];
+/**
+ * The stylesheet is rendered manually in `LayoutContent` instead of through
+ * the route `links` export: unauthenticated entry pages inline their critical
+ * CSS (including @font-face, so the text font is discovered at document parse
+ * time) and load the full stylesheet asynchronously, while every other route
+ * keeps the regular render-blocking link.
+ */
+export const links: Route.LinksFunction = () => [];
 
 export function meta() {
   return appMetaTags();
@@ -123,6 +131,10 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
   const matches = useMatches();
   const isRecipientRoute = matches.some((m) => m.id?.startsWith('routes/_recipient+'));
 
+  // Public entry pages paint from inlined critical CSS and fetch the full
+  // stylesheet without blocking render; other routes keep the blocking link.
+  const isUnauthenticatedRoute = matches.some((m) => m.id?.startsWith('routes/_unauthenticated+'));
+
   return (
     // `suppressHydrationWarning` because `remix-themes` intentionally mutates
     // `data-theme`/`class` on <html> before hydration (PreventFlashOnWrongTheme),
@@ -139,6 +151,27 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
         <meta name="google" content="notranslate" />
         <Meta />
         <Links nonce={nonce(cspNonce)} />
+
+        {isUnauthenticatedRoute ? (
+          <>
+            <style nonce={nonce(cspNonce)} dangerouslySetInnerHTML={{ __html: criticalPublicCss }} />
+            <link id="app-stylesheet" rel="stylesheet" href={stylesheet} media="print" />
+            <script
+              nonce={nonce(cspNonce)}
+              dangerouslySetInnerHTML={{
+                // Flip the stylesheet to `all` once it has loaded so the fetch
+                // never blocks first paint. An inline event handler is not
+                // usable under the strict CSP, hence this nonce'd script.
+                __html: `(() => { const link = document.getElementById('app-stylesheet'); const apply = () => { link.media = 'all'; }; if (link.sheet) { apply(); } else { link.addEventListener('load', apply); } })();`,
+              }}
+            />
+            <noscript>
+              <link rel="stylesheet" href={stylesheet} />
+            </noscript>
+          </>
+        ) : (
+          <link rel="stylesheet" href={stylesheet} />
+        )}
         <meta name="google" content="notranslate" />
         <PreventFlashOnWrongTheme ssrTheme={Boolean(data.theme)} nonce={nonce(cspNonce)} />
 

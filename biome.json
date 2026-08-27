@@ -108,6 +108,15 @@
   },
   "overrides": [
     {
+      "includes": ["**/app/styles/critical-public.css"],
+      "formatter": {
+        "enabled": false
+      },
+      "linter": {
+        "enabled": false
+      }
+    },
+    {
       "includes": ["*.ts", "*.tsx", "*.mts", "*.cts"],
       "linter": {
         "rules": {
