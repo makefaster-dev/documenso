@@ -57,6 +57,16 @@ export default async function handleRequest(
 
           responseHeaders.set('Content-Type', 'text/html');
 
+          // Give unauthenticated document responses a short freshness window so
+          // repeat visits within it skip the server round trip entirely. Kept
+          // `private` so shared caches never hold a copy, and skipped whenever a
+          // session cookie is present so signed-in HTML is never reused.
+          const hasSessionCookie = (request.headers.get('cookie') ?? '').includes('sessionId');
+
+          if (request.method === 'GET' && !hasSessionCookie && !responseHeaders.has('Cache-Control')) {
+            responseHeaders.set('Cache-Control', 'private, max-age=60');
+          }
+
           resolve(
             new Response(stream, {
               headers: responseHeaders,
