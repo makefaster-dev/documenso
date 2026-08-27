@@ -21,7 +21,7 @@ export const streamTimeout = 5_000;
  * contend with the render-blocking stylesheet and the text font. The modules
  * still load on demand through the module graph once the entry script runs.
  */
-const PRELOAD_HINT_PATTERN = /<link rel="(?:modulepreload|preload)"[^>]*\/?>/g;
+const PRELOAD_HINT_PATTERN = /<link\b[^>]*rel="(?:modulepreload|preload)"[^>]*\/?>/g;
 
 // A tag can be split across stream chunks; any partial tag must start at the
 // last "<" of the chunk, so hold everything from there back until more data
