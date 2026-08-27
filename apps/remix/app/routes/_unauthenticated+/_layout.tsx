@@ -1,4 +1,4 @@
-import backgroundPattern from '@documenso/assets/images/background-pattern.png';
+import backgroundPattern from '@documenso/assets/images/background-pattern.webp';
 import { Outlet } from 'react-router';
 
 export default function Layout() {
@@ -9,7 +9,9 @@ export default function Layout() {
           <img
             src={backgroundPattern}
             alt="background pattern"
-            className="dark:brightness-95 dark:contrast-[70%] dark:invert dark:sepia"
+            width={2366}
+            height={1677}
+            className="h-[1677px] w-[2366px] max-w-none dark:brightness-95 dark:contrast-[70%] dark:invert dark:sepia"
             style={{
               mask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 80%)',
               WebkitMask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 80%)',
